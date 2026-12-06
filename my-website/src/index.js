@@ -12,6 +12,7 @@ import userAccountPage from "../protected/user-account.html";
 import signupLoginPage from "../protected/signup-login.html";
 
 const PROTECTED_PAGES = {
+   "landing.html": landingPage,
   "ai.html": aiPage,
   "bitcoin-income.html": bitcoinIncomePage,
   "chats.html": chatsPage,
@@ -337,7 +338,6 @@ function handleLogout() {
 }
 
 // ---------- Main entry point ----------
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -352,25 +352,34 @@ export default {
       if (pathname === "/api/logout" && method === "POST") return handleLogout();
       if (pathname === "/api/user-reference" && method === "GET") return handleUserReference(request, env);
 
-      // Protected dashboard
+      // Dashboard: redirect to the real protected path so relative links resolve correctly
       if (pathname === "/dashboard" && method === "GET") {
-        const session = await readSession(request, env);
-        if (!session) return Response.redirect(new URL("/", request.url), 302);
-        return html(landingPage);
+        return Response.redirect(new URL("/protected/landing.html", request.url), 302);
       }
 
-      // Other protected pages
-      const pageMatch = pathname.match(/^\/protected\/([^/]+)$/);
-      if (pageMatch && method === "GET") {
-        const session = await readSession(request, env);
-        if (!session) return Response.redirect(new URL("/", request.url), 302);
+      // Everything under /protected/
+      if (pathname.startsWith("/protected/") && method === "GET") {
+        const rest = pathname.slice("/protected/".length); // e.g. "ai.html" or "AIMODELS/ai.css"
 
-        const page = PROTECTED_PAGES[pageMatch[1]];
-        if (!page) return new Response("Page not found", { status: 404 });
-        return html(page);
+        if (rest.endsWith(".html")) {
+          const session = await readSession(request, env);
+          if (!session) return Response.redirect(new URL("/", request.url), 302);
+
+          const page = PROTECTED_PAGES[rest];
+          if (!page) return new Response("Page not found", { status: 404 });
+          return html(page);
+        }
+
+        // CSS, JS, images, fonts: serve from public/protected-assets/
+        if (!/\.(?:css|js|map|png|jpe?g|gif|svg|webp|woff2?|ttf|ico)$/i.test(rest)) {
+          return new Response("Not found", { status: 404 });
+        }
+        const assetUrl = new URL(request.url);
+        assetUrl.pathname = "/protected-assets/" + rest;
+        return env.ASSETS.fetch(new Request(assetUrl, request));
       }
 
-      // Protected-assets: only static file extensions, as in the original
+      // Direct requests to /protected-assets/ go to public/protected-assets/
       if (pathname.startsWith("/protected-assets/")) {
         if (!/\.(?:css|js|map|png|jpe?g|gif|svg|webp|woff2?|ttf|ico)$/i.test(pathname)) {
           return new Response("Not found", { status: 404 });
@@ -378,7 +387,7 @@ export default {
         return env.ASSETS.fetch(request);
       }
 
-      // Everything else: public static files from public/
+      // Everything else: public files from public/
       return env.ASSETS.fetch(request);
     } catch (error) {
       console.error("Unhandled error:", error);
