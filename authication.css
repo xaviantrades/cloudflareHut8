@@ -1,0 +1,388 @@
+/* ==========================================================================
+   authication.css — all auth page styles (own group, nothing inline)
+   --------------------------------------------------------------------------
+   1. Design tokens
+   2. Page shell
+   3. Card
+   4. Tabs
+   5. Form + fields + captcha
+   6. Buttons / links / messages
+   7. Reset view + boot animation
+   8. Small screens
+   ========================================================================== */
+
+/* ---------------------------------------------------------------
+   1. Design tokens
+   --------------------------------------------------------------- */
+:root {
+  --fah-bg: #02040a;
+  --fah-card-bg: #11151c;
+  --fah-card-border: #1c7bb5;
+  --fah-neon: rgba(30, 161, 246, 0.4);
+  --fah-text: #ffffff;
+  --fah-text-dim: #8b93a1;
+  --fah-accent: #1ea1f6;
+  --fah-accent-strong: #2563eb;
+  --fah-accent-strong-hover: #1d4ed8;
+  --fah-input-bg: rgba(255, 255, 255, 0.04);
+  --fah-input-border: #2a3442;
+  --fah-input-border-focus: #1ea1f6;
+  --fah-ok: #22c55e;
+  --fah-err: #f87171;
+  --fah-bad: #f87171;
+  --fah-radius: 12px;
+  --fah-radius-sm: 8px;
+  --fah-font:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--fah-bg);
+  color: var(--fah-text);
+  font-family: var(--fah-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------
+   2. Page shell
+   --------------------------------------------------------------- */
+.waves {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(30, 161, 246, 0.12), transparent 55%),
+    radial-gradient(ellipse at 85% 100%, rgba(99, 102, 241, 0.10), transparent 55%),
+    var(--fah-bg);
+  pointer-events: none;
+}
+
+.auth-page,
+.auth-page * {
+  box-sizing: border-box;
+}
+
+.auth-page {
+  position: relative;
+  z-index: 1; /* sits above the fixed wave canvas */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ---------------------------------------------------------------
+   3. Card
+   --------------------------------------------------------------- */
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--fah-card-bg);
+  border: 1px solid var(--fah-card-border);
+  border-radius: var(--fah-radius);
+  padding: 32px;
+  box-shadow:
+    0 0 15px 3px var(--fah-neon),
+    0 2px 12px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.auth-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: var(--fah-text);
+}
+
+.auth-sub {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: var(--fah-text-dim);
+}
+
+/* ---------------------------------------------------------------
+   4. Tabs
+   --------------------------------------------------------------- */
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--fah-radius-sm);
+}
+
+.auth-tabs button {
+  flex: 1;
+  padding: 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fah-text-dim);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.auth-tabs button:hover {
+  color: var(--fah-text);
+}
+
+.auth-tabs button.auth-active {
+  background: linear-gradient(135deg, var(--fah-accent-strong), var(--fah-accent));
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(30, 161, 246, 0.35);
+}
+
+/* ---------------------------------------------------------------
+   5. Form + fields + captcha
+   --------------------------------------------------------------- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-form label,
+.auth-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fah-text);
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--fah-input-border);
+  border-radius: var(--fah-radius-sm);
+  background: var(--fah-input-bg);
+  color: var(--fah-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.auth-form input::placeholder {
+  color: #5b6472;
+}
+
+.auth-form input:focus {
+  border-color: var(--fah-input-border-focus);
+  box-shadow: 0 0 0 3px rgba(30, 161, 246, 0.18);
+}
+
+.auth-form input.auth-bad,
+.auth-captcha.auth-bad {
+  border-color: var(--fah-bad);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
+}
+
+/* Captcha row */
+.auth-captcha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--fah-input-border);
+  border-radius: var(--fah-radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.auth-captcha .auth-code {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(30, 161, 246, 0.12);
+  border: 1px dashed rgba(30, 161, 246, 0.45);
+  color: var(--fah-accent);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  user-select: none;
+  text-decoration: line-through rgba(30, 161, 246, 0.25);
+}
+
+.auth-captcha input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.auth-captcha .auth-refresh {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--fah-text-dim);
+  font-size: 18px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    transform 0.3s;
+}
+
+.auth-captcha .auth-refresh:hover {
+  color: var(--fah-accent);
+  transform: rotate(90deg);
+}
+
+/* ---------------------------------------------------------------
+   6. Buttons / links / messages
+   --------------------------------------------------------------- */
+.auth-btn {
+  padding: 12px;
+  border: 0;
+  border-radius: var(--fah-radius-sm);
+  background: linear-gradient(135deg, var(--fah-accent-strong), var(--fah-accent));
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    filter 0.2s,
+    transform 0.06s,
+    opacity 0.2s;
+}
+
+.auth-btn:hover {
+  filter: brightness(1.1);
+}
+
+.auth-btn:active {
+  transform: translateY(1px);
+}
+
+.auth-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.auth-btn--ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fah-input-border);
+}
+
+.auth-btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.auth-btn-row .auth-btn {
+  flex: 1;
+}
+
+.auth-forgot {
+  margin-top: -6px;
+  font-size: 12.5px;
+  color: var(--fah-accent);
+  text-align: right;
+  text-decoration: none;
+}
+
+.auth-forgot:hover {
+  text-decoration: underline;
+}
+
+.auth-forgot-note {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fah-text-dim);
+}
+
+.auth-msg {
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--fah-text-dim);
+}
+
+.auth-msg.auth-ok {
+  color: var(--fah-ok);
+}
+
+.auth-msg.auth-err {
+  color: var(--fah-err);
+}
+
+.auth-switch {
+  margin-top: 16px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--fah-text-dim);
+}
+
+.auth-switch a {
+  color: var(--fah-accent);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.auth-hidden {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------
+   7. Reset view + boot animation
+   --------------------------------------------------------------- */
+html.auth-booting .auth-card {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.auth-card {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+/* ---------------------------------------------------------------
+   8. Small screens
+   --------------------------------------------------------------- */
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-btn,
+  .auth-tabs button {
+    transition: none;
+  }
+}
